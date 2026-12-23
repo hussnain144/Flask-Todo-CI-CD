@@ -29,7 +29,7 @@ jobs:
         run: flake8 app tests run.py --max-line-length=120
 
       - name: Run Unit Tests
-        run: pytest -v
+        run: python -m pytest -v
 
       - name: Build Docker Image
         run: docker build -t flask-todo-ci-cd:latest .
