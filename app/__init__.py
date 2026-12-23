@@ -1,4 +1,6 @@
 
+import os
+
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 
@@ -8,11 +10,9 @@ db = SQLAlchemy()
 def create_app(test_config=None):
     app = Flask(__name__)
 
-    import os
-
     app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
-    "DATABASE_URL",
-    "sqlite:///todo.db"
+        "DATABASE_URL",
+        "sqlite:///todo.db"
     )
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
@@ -21,10 +21,10 @@ def create_app(test_config=None):
 
     db.init_app(app)
 
-    from app import models
-    from app.routes import todo_bp
+    from app import models  # noqa: F401
+    from app.routes import main
 
-    app.register_blueprint(todo_bp)
+    app.register_blueprint(main)
 
     with app.app_context():
         db.create_all()

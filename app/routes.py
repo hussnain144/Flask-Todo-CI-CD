@@ -1,19 +1,21 @@
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, jsonify, request
+
 from app import db
 from app.models import Todo
 
-todo_bp = Blueprint("todos", __name__)
+main = Blueprint("main", __name__)
 
 
-@todo_bp.route("/")
+@main.route("/", methods=["GET"])
 def home():
-    return jsonify({"message": "Todo API is running"})
+    return jsonify({"message": "Todo API is running"}), 200
 
 
-@todo_bp.route("/todos", methods=["GET"])
+@main.route("/todos", methods=["GET"])
 def get_todos():
     todos = Todo.query.all()
+
     return jsonify([
         {
             "id": todo.id,
@@ -21,10 +23,10 @@ def get_todos():
             "completed": todo.completed
         }
         for todo in todos
-    ])
+    ]), 200
 
 
-@todo_bp.route("/todos", methods=["POST"])
+@main.route("/todos", methods=["POST"])
 def add_todo():
     data = request.get_json(silent=True) or {}
     title = data.get("title", "").strip()
@@ -43,39 +45,38 @@ def add_todo():
     }), 201
 
 
-@todo_bp.route("/todos/<int:todo_id>", methods=["PUT"])
+@main.route("/todos/<int:todo_id>", methods=["PUT"])
 def update_todo(todo_id):
     todo = db.session.get(Todo, todo_id)
 
-    if not todo:
+    if todo is None:
         return jsonify({"error": "Todo not found"}), 404
 
     data = request.get_json(silent=True) or {}
 
     if "title" in data:
-        title = data["title"].strip()
-        if not title:
-            return jsonify({"error": "Title cannot be empty"}), 400
-        todo.title = title
+        todo.title = data["title"]
 
     if "completed" in data:
-        if not isinstance(data["completed"], bool):
-            return jsonify({"error": "Completed must be boolean"}), 400
         todo.completed = data["completed"]
 
     db.session.commit()
 
-    return jsonify({"message": "Todo updated successfully"})
+    return jsonify({
+        "id": todo.id,
+        "title": todo.title,
+        "completed": todo.completed
+    }), 200
 
 
-@todo_bp.route("/todos/<int:todo_id>", methods=["DELETE"])
+@main.route("/todos/<int:todo_id>", methods=["DELETE"])
 def delete_todo(todo_id):
     todo = db.session.get(Todo, todo_id)
 
-    if not todo:
+    if todo is None:
         return jsonify({"error": "Todo not found"}), 404
 
     db.session.delete(todo)
     db.session.commit()
 
-    return jsonify({"message": "Todo deleted successfully"})
+    return jsonify({"message": "Todo deleted successfully"}), 200

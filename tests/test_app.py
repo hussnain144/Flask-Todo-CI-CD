@@ -1,7 +1,6 @@
 
 import pytest
 from app import create_app, db
-from app.models import Todo
 
 
 @pytest.fixture
@@ -11,16 +10,16 @@ def client():
         "SQLALCHEMY_DATABASE_URI": "sqlite://",
     })
 
-    with app.test_client() as client:
-        with app.app_context():
-            db.drop_all()
-            db.create_all()
+    with app.app_context():
+        db.drop_all()
+        db.create_all()
 
+    with app.test_client() as client:
         yield client
 
-        with app.app_context():
-            db.session.remove()
-            db.drop_all()
+    with app.app_context():
+        db.session.remove()
+        db.drop_all()
 
 
 def test_home(client):
